@@ -141,7 +141,7 @@ model SchoolDbConfig {
 
 model Subscription {
   id            String             @id @default(uuid())
-  schoolId      String             @map("school_id")
+  schoolId      String             @unique @map("school_id")
   school        School             @relation(fields: [schoolId], references: [id])
   planId        String             @map("plan_id")
   plan          Plan               @relation(fields: [planId], references: [id])
@@ -183,7 +183,9 @@ model SchoolUser {
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
-  payments      Payment[]
+  recordedPayments Payment[] @relation("RecordedBy")
+  confirmedPayments Payment[] @relation("ConfirmedBy")
+  parents       Parent[]
   auditLogs     AuditLog[]
   sessions      Session[]
 
@@ -201,6 +203,7 @@ model AcademicYear {
   classes       Class[]
   students      Student[]
   feeStructures FeeStructure[]
+  studentFees   StudentFee[]
 
   @@map("academic_years")
 }
@@ -355,7 +358,7 @@ model Payment {
 model Receipt {
   id              String        @id @default(uuid())
   receiptNumber   String        @unique @map("receipt_number")
-  paymentId       String        @map("payment_id")
+  paymentId       String        @unique @map("payment_id")
   payment         Payment       @relation(fields: [paymentId], references: [id])
   studentId       String        @map("student_id")
   student         Student       @relation(fields: [studentId], references: [id])
